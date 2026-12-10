@@ -1,0 +1,8 @@
+/target/
+/release_pkg/
+*.log
+*.zip
+*.rar
+*.pdb
+.DS_Store
+Thumbs.db

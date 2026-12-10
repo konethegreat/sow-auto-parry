@@ -1,0 +1,38 @@
+[package]
+name = "sow-auto-parry"
+version = "1.0.0"
+edition = "2024"
+description = "Standalone Auto Perfect Parry (Fatal Counter) and Auto Dodge mod for Middle-earth: Shadow of War (Steam v1.21)"
+
+[lib]
+name = "sow_auto_parry"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "aob-verify"
+path = "src/bin/aob_verify.rs"
+
+[dependencies]
+hudhook = { version = "0.9.3", default-features = false, features = ["dx11"] }
+serde = { version = "1.0", features = ["derive"] }
+toml = "0.8"
+parking_lot = "0.12"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_ProcessStatus",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
