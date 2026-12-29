@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-29
+
+### Fixed
+- **Keyboard & Mouse Auto Parry out of the box**: Added `0x85` (`133`, default KB+M RMB Counter action) to the Counter chord (`[0x6C, 0x85, 0x68]`), fixing the issue where KB+M players only saw Auto Dodge work until manually changing `counter_action_id` to `133`. Credit to Nexus user `vexed10` for confirming ID `133` on default KB+M bindings.
+- **Non-Steam / GOG / alternate build support**: Replaced hardcoded Steam-only `rel32` call and RIP-relative displacements in `parry_window_open_hook`, `counter_prompt_hook`, `fire_action_pressed`, and `fire_action_released` with build-agnostic wildcarded AOB patterns and dynamic `rel32` call resolution from `input_dispatch_callback`, and read live prologue bytes at `StartCounterPrompt` instead of asserting Steam's displacement.
+
 ## [1.0.0] - 2026-12-09
 
 Published on Nexus Mods: https://www.nexusmods.com/middleearthshadowofwar/mods/312

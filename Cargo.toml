@@ -1,6 +1,6 @@
 [package]
 name = "sow-auto-parry"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 description = "Standalone Auto Perfect Parry (Fatal Counter) and Auto Dodge mod for Middle-earth: Shadow of War (Steam v1.21)"
 

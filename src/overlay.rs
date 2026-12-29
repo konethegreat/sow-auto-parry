@@ -13,7 +13,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::ClipCursor;
 
 fn action_label(id: u32) -> &'static str {
     match id {
-        0x6C | 0x68 => "Triangle / Y / RMB (Counter)",
+        0x6C | 0x85 | 0x68 => "Triangle / Y / RMB (Counter)",
         0x6E | 0x69 | 0x0C => "Cross / A / Space (Dodge)",
         0x6B | 0x67 => "Square / X (Attack)",
         0x6D | 0x6A => "Circle / B (Stun)",
@@ -171,14 +171,14 @@ impl ImguiRenderLoop for AutoParryOverlay {
         let mut dirty = false;
         let mut request_eject = false;
 
-        ui.window("Auto Perfect Parry & Auto Dodge v1.0")
+        ui.window("Auto Perfect Parry & Auto Dodge v1.1.0")
             .opened(&mut keep_open)
             .size([470.0, 460.0], Condition::FirstUseEver)
             .build(|| {
                 if !rt.available {
                     ui.text_colored(
                         [0.95, 0.35, 0.35, 1.0],
-                        "Signatures unresolved. Requires Steam v1.21 (ShadowOfWar.exe v1.0.8874.0).",
+                        "Signatures unresolved for this executable build. Check plugins\\sow_auto_parry.log.",
                     );
                     ui.separator();
                 }

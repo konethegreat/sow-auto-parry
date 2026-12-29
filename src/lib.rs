@@ -91,7 +91,7 @@ pub extern "system" fn DllMain(
 
 fn bootstrap(hmodule: isize) {
     log::init_file(PathBuf::from("plugins").join("sow_auto_parry.log"));
-    log::info("Core", "sow_auto_parry.dll v1.0.0 attached");
+    log::info("Core", "sow_auto_parry.dll v1.1.0 attached");
     let _ = hudhook::tracing::subscriber::set_global_default(HudhookLogBridge);
 
     let runtime = Arc::new(Mutex::new(ModRuntime::initialize()));

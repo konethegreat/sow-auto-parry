@@ -45,8 +45,20 @@ impl ModRuntime {
         let parry_target = resolve("parry_window_open_hook");
         let prompt_target = resolve("counter_prompt_hook");
         let down_target = resolve("combat_input_down");
-        let fire_pressed_target = resolve("fire_action_pressed");
-        let fire_released_target = resolve("fire_action_released");
+
+        // Resolve FireActionPressed and FireActionReleased dynamically from the
+        // displacement-free input dispatch callback so Steam, GOG, and other builds all work.
+        let dispatch_site = resolve("input_dispatch_callback");
+        let resolve_rel32_call = |call_addr: usize| -> Option<usize> {
+            let opcode = memory::try_read::<u8>(call_addr)?;
+            if opcode != 0xE8 {
+                return None;
+            }
+            let disp = memory::try_read::<i32>(call_addr + 1)?;
+            Some((call_addr as isize + 5 + disp as isize) as usize)
+        };
+        let fire_pressed_target = dispatch_site.and_then(|m| resolve_rel32_call(m + 12));
+        let fire_released_target = dispatch_site.and_then(|m| resolve_rel32_call(m + 40));
 
         let global_a = (|| {
             let r = region?;
