@@ -149,16 +149,16 @@ fn is_analog_axis(action: u32) -> bool {
     matches!(action, 0x00..=0x09 | 0x5F..=0x66 | 0x79..=0x7C)
 }
 
-/// Expands a primary PlayStation face button action into its native engine chord.
-///
-/// In Shadow of War, pressing a face button on a controller dispatches both its
-/// `CombatPrimary01..04` action and its `PredEval` / movement alias on the same press.
+/// Expands a primary Counter or Dodge action into its native engine chord so
+/// PlayStation, Xbox, and Keyboard & Mouse all work out of the box.
 pub fn action_chord(action: u32) -> [u32; 3] {
     match action {
-        0x6C | 0x68 => [0x6C, 0x68, 0],       // Triangle: CombatPrimary02 + PredEval_Y
-        0x6E | 0x69 | 0x0C => [0x6E, 0x69, 0x0C], // Cross: CombatPrimary04 + PredEval_A + Jump
-        0x6B | 0x67 => [0x6B, 0x67, 0],       // Square: CombatPrimary01 + PredEval_X
-        0x6D | 0x6A => [0x6D, 0x6A, 0],       // Circle: CombatPrimary03 + PredEval_B
+        // Counter: 0x6C (CombatPrimary02 / Triangle / Y), 0x85 (133, KB+M RMB Counter), 0x68 (PredEval_Y)
+        0x6C | 0x85 | 0x68 => [0x6C, 0x85, 0x68],
+        // Dodge: 0x6E (CombatPrimary04 / Cross / A), 0x69 (PredEval_A), 0x0C (Jump / Space)
+        0x6E | 0x69 | 0x0C => [0x6E, 0x69, 0x0C],
+        0x6B | 0x67 => [0x6B, 0x67, 0],
+        0x6D | 0x6A => [0x6D, 0x6A, 0],
         other => [other, 0, 0],
     }
 }
@@ -645,12 +645,17 @@ impl CombatAssistEngine {
             let target = self
                 .prompt_target
                 .ok_or_else(|| "StartCounterPrompt AOB unresolved".to_string())?;
+            let live_orig = memory::try_read::<[u8; 7]>(target)
+                .ok_or_else(|| "StartCounterPrompt bytes unreadable".to_string())?;
+            if live_orig[..3] != [0x48, 0x8B, 0x0D] {
+                return Err("StartCounterPrompt opcode mismatch (expected mov rcx, [rip+disp32])".to_string());
+            }
             let global_b = self.global_b;
             let cave = unsafe {
                 CodeCave::install(
                     target,
                     7,
-                    &[0x48, 0x8B, 0x0D, 0x81, 0x91, 0x21, 0x02],
+                    &live_orig,
                     |c, r| build_prompt_stub(c, r, shared_ptr, global_b),
                 )?
             };
@@ -1107,7 +1112,8 @@ mod tests {
     fn default_actions_match_playstation_combat_primary() {
         assert_eq!(DEFAULT_COUNTER_ACTION, 0x6C);
         assert_eq!(DEFAULT_DODGE_ACTION, 0x6E);
-        assert_eq!(action_chord(0x6C), [0x6C, 0x68, 0]);
+        assert_eq!(action_chord(0x6C), [0x6C, 0x85, 0x68]);
+        assert_eq!(action_chord(0x85), [0x6C, 0x85, 0x68]);
         assert_eq!(action_chord(0x6E), [0x6E, 0x69, 0x0C]);
         assert_eq!(action_chord(0x55), [0x55, 0, 0]);
         assert!(is_analog_axis(0x03));
