@@ -6,18 +6,18 @@ pub struct SignatureSpec {
     pub patch_offset: usize,
 }
 
-/// Minimal AOB signature catalog required by Auto Perfect Parry & Auto Dodge (Steam v1.21 / v1.0.8874.0).
+/// Minimal build-agnostic AOB signature catalog (all rel32 displacements wildcarded for Steam + GOG / non-Steam).
 pub const SIGNATURE_CATALOG: &[SignatureSpec] = &[
     SignatureSpec {
         id: "parry_window_open_hook",
         name: "Enemy ParryWindowOpen Hook",
-        pattern: "E8 8B 80 4F 01 41 C6 86 78 06 00 00 01 49 8B 9E",
+        pattern: "E8 ?? ?? ?? ?? 41 C6 86 78 06 00 00 01 49 8B 9E",
         patch_offset: 0x05,
     },
     SignatureSpec {
         id: "counter_prompt_hook",
         name: "StartCounterPrompt Hook",
-        pattern: "48 8B 0D 81 91 21 02 41 BA 02 00 00 00 48 8B 81 88 08 00 00 48 85 C0 74 2D 8A 90 80 38 00 00",
+        pattern: "48 8B 0D ?? ?? ?? ?? 41 BA 02 00 00 00 48 8B 81 88 08 00 00 48 85 C0 74 2D 8A 90 80 38 00 00",
         patch_offset: 0x00,
     },
     SignatureSpec {
@@ -27,15 +27,9 @@ pub const SIGNATURE_CATALOG: &[SignatureSpec] = &[
         patch_offset: 0x00,
     },
     SignatureSpec {
-        id: "fire_action_pressed",
-        name: "PlayerInput::FireActionPressed",
-        pattern: "48 89 5C 24 10 48 89 7C 24 18 55 48 8B EC 48 83 EC 30 8A 81 48 01 00 00 8B FA 83 65 FC 00 48 8B D9 48 83 C1 78 66 89 7D F0 88 45 F8 44 89 45 F4 E8 ?? ?? ?? ?? 84 C0 0F 84 8F 00 00 00 48 8D 8B 88 00 00 00 E8 0F 07 00 00",
-        patch_offset: 0x00,
-    },
-    SignatureSpec {
-        id: "fire_action_released",
-        name: "PlayerInput::FireActionReleased",
-        pattern: "48 89 5C 24 10 48 89 7C 24 18 55 48 8B EC 48 83 EC 30 8A 81 48 01 00 00 8B FA 83 65 FC 00 48 8B D9 48 83 C1 78 66 89 7D F0 88 45 F8 44 89 45 F4 E8 ?? ?? ?? ?? 84 C0 0F 84 8F 00 00 00 48 8D 8B 88 00 00 00 E8 3F 03 00 00",
+        id: "input_dispatch_callback",
+        name: "PlayerInput Action Dispatch Site (resolves FireActionPressed + FireActionReleased)",
+        pattern: "84 C0 74 0F 44 8B C5 8B D7 48 8B CB E8 ?? ?? ?? ?? EB 1E 48 8D 4E 19 E8 ?? ?? ?? ?? 84 C0 75 0D 44 8B C5 8B D7 48 8B CB E8 ?? ?? ?? ?? C6 46 19 00",
         patch_offset: 0x00,
     },
     SignatureSpec {
