@@ -43,3 +43,45 @@ pub const SIGNATURE_CATALOG: &[SignatureSpec] = &[
 pub fn find_spec(id: &str) -> Option<&'static SignatureSpec> {
     SIGNATURE_CATALOG.iter().find(|s| s.id == id)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::core::scanner::{AobPattern, scan_slice};
+
+    #[test]
+    fn all_catalog_patterns_parse_and_dispatch_offsets_resolve() {
+        for spec in SIGNATURE_CATALOG {
+            assert!(
+                AobPattern::parse(spec.pattern).is_ok(),
+                "invalid pattern for {}",
+                spec.id
+            );
+        }
+
+        // Exact bytes from ShadowOfWar.exe RVA 0x00439C5D..0x00439C8E.
+        let dispatch_bytes: &[u8] = &[
+            0x84, 0xC0, 0x74, 0x0F, 0x44, 0x8B, 0xC5, 0x8B, 0xD7, 0x48, 0x8B, 0xCB,
+            0xE8, 0x36, 0x00, 0x00, 0x00, // +12: call 0x00439CA4 (FireActionPressed)
+            0xEB, 0x1E, 0x48, 0x8D, 0x4E, 0x19,
+            0xE8, 0x67, 0xC3, 0xD4, 0xFF,
+            0x84, 0xC0, 0x75, 0x0D, 0x44, 0x8B, 0xC5, 0x8B, 0xD7, 0x48, 0x8B, 0xCB,
+            0xE8, 0xEA, 0x03, 0x00, 0x00, // +40: call 0x0043A074 (FireActionReleased)
+            0xC6, 0x46, 0x19, 0x00,
+        ];
+
+        let spec = find_spec("input_dispatch_callback").unwrap();
+        let pat = AobPattern::parse(spec.pattern).unwrap();
+        let hits = scan_slice(dispatch_bytes, &pat);
+        assert_eq!(hits, vec![0]);
+
+        let base_rva: isize = 0x0043_9C5D;
+        assert_eq!(dispatch_bytes[12], 0xE8);
+        let disp_pressed = i32::from_le_bytes(dispatch_bytes[13..17].try_into().unwrap()) as isize;
+        assert_eq!((base_rva + 12 + 5 + disp_pressed) as usize, 0x0043_9CA4);
+
+        assert_eq!(dispatch_bytes[40], 0xE8);
+        let disp_released = i32::from_le_bytes(dispatch_bytes[41..45].try_into().unwrap()) as isize;
+        assert_eq!((base_rva + 40 + 5 + disp_released) as usize, 0x0043_A074);
+    }
+}
