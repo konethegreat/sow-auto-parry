@@ -37,6 +37,12 @@ Unlike macro scripts or keyboard emulators, this mod hooks the game's own [code]
 [/list]
 
 [size=4][b]Changelog[/b][/size]
+[b]v1.1.0[/b]
+[list]
+[*][b]Fixed Keyboard & Mouse Auto Parry out of the box:[/b] Added default KB+M Counter ID [code]133[/code] ([code]0x85[/code]) alongside controller ID [code]108[/code] ([code]0x6C[/code]) so both Keyboard & Mouse and Controller users get Auto Perfect Parry + Auto Dodge immediately without manual remapping (thanks to [b]vexed10[/b] for confirming ID 133!).
+[*][b]Added Non-Steam / GOG build compatibility:[/b] Removed hardcoded Steam-only call and RIP-relative displacements from the AOB signatures and resolved [code]FireActionPressed[/code] / [code]FireActionReleased[/code] dynamically.
+[/list]
+
 [b]v1.0.0[/b]
 [list]
 [*]Initial standalone release: Auto Perfect Parry (45% default), Auto Dodge, Full Auto / Assist Only / Off modes, native game-thread [code]FireActionPressed[/code] / [code]FireActionReleased[/code] dispatcher, Learn Button detector, compact DX11 ImGui overlay ([b]HOME[/b] / [b]F11[/b]), and headless TOML mode.

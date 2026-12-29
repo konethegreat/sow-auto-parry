@@ -26,8 +26,7 @@ Enemy attack begins
 | :--- | :--- | :--- |
 | `counter_prompt_hook` | `0x004E6910` | Captures `target`, `attacker`, `duration_ms`, and `counterable` flag after `[rbx+0x67B]` is written. |
 | `parry_window_open_hook` | `0x004D0321` | Passive telemetry counter when `ParryWindowOpen = 1` is set on an attacker. |
-| `fire_action_pressed` | `0x00439CA4` | Native action-pressed dispatcher. Observed passively to capture `last_real_r8d` and digital presses in a 16-entry lock-free ring buffer (powering Learn Mode and Assist Only). Also called directly on the game thread for synthetic presses. |
-| `fire_action_released` | `0x0043A074` | Native action-released dispatcher. Called on the game thread 55 ms after a synthetic press to mirror a real button release. |
+| `input_dispatch_callback` | `0x00439C5D` | Displacement-free input dispatch site; dynamically follows `E8 rel32` calls at `+12` (`FireActionPressed`) and `+40` (`FireActionReleased`) so Steam, GOG, and other builds all resolve cleanly. |
 | `combat_input_down` | `0x0030C4EC` | `PlayerInput::IsActionDown`. Once per frame (`edx == 0`), captures `PlayerInput*` and runs `game_thread_dispatch`. Grants `true` for active chord slots during the 55 ms hold window. |
 | `get_local_player` | `0x001A7E70` | Resolves `GlobalA` alongside `GlobalB` from `counter_prompt_hook` to filter out enemy-vs-enemy prompts. |
 
@@ -35,8 +34,8 @@ Enemy attack begins
 
 Shadow of War's LithTech/Firebird input layer maps physical devices (PlayStation via Steam Input, Xbox XInput, and Keyboard & Mouse) into a unified logical `EActions` table (`0..0x178`):
 
-- `0x6C` (`CombatPrimary02`) + `0x68` (`PredEval_Y`): Counter (Triangle / Y / RMB)
-- `0x6E` (`CombatPrimary04`) + `0x69` (`PredEval_A`) + `0x0C` (`Jump`): Dodge / Roll (Cross / A / Space)
+- `0x6C` (`CombatPrimary02`, Triangle / Y) + `0x85` (`133`, Keyboard & Mouse RMB Counter) + `0x68` (`PredEval_Y`): Counter
+- `0x6E` (`CombatPrimary04`, Cross / A) + `0x69` (`PredEval_A`) + `0x0C` (`Jump`, Space): Dodge / Roll
 
 When `PlayerInput::FireActionPressed(PlayerInput*, action_id, r8d)` runs, it broadcasts the event to all four engine listeners (`[GlobalB + 0xA60]`, `[GlobalB + 0xE38]`, `[GlobalB + 0xE58]->vtable[0x80]`, and `[PlayerInput + 0x150]->vtable[0x10]`). Because our observer captures `last_real_r8d` from real presses and sets `in_synthetic = 1` around synthetic calls, re-entrancy is prevented and the active device state is preserved.
 

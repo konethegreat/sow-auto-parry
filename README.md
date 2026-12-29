@@ -5,7 +5,7 @@
 [![Rust](https://img.shields.io/badge/Rust-x86__64%20DLL-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A lightweight, standalone Rust DLL plugin for *Middle-earth: Shadow of War* (Steam v1.21 / `ShadowOfWar.exe` v1.0.8874.0) that automatically lands **Perfect Counters (Fatal Counters)** on counterable enemy attacks and **Auto Dodges** unblockable (red) attacks.
+A lightweight, standalone Rust DLL plugin for *Middle-earth: Shadow of War* (v1.21 Steam, GOG, and compatible builds) that automatically lands **Perfect Counters (Fatal Counters)** on counterable enemy attacks and **Auto Dodges** unblockable (red) attacks.
 
 - **Download on Nexus Mods**: https://www.nexusmods.com/middleearthshadowofwar/mods/312
 - **Native Engine Events**: Hooks `StartCounterPrompt` and dispatches native `PlayerInput::FireActionPressed` / `FireActionReleased` directly on the main game thread (zero `SendInput` macros, zero keyboard hijacking).
@@ -80,7 +80,7 @@ cargo test --lib
 # Build release DLL and offline AOB verifier
 cargo build --release
 
-# Verify all 6 unique AOB signatures against ShadowOfWar.exe
+# Verify all 5 build-agnostic AOB signatures against ShadowOfWar.exe
 .\target\release\aob-verify.exe "C:\Program Files (x86)\Steam\steamapps\common\ShadowOfWar\x64\ShadowOfWar.exe"
 ```
 
